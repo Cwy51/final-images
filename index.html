@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Christmas Envelope 💌</title>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #b31217, #e52d27);
+      font-family: 'Dancing Script', cursive;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .vignette {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1s ease;
+      z-index: 30;
+    }
+
+    .vignette.active {
+      opacity: 1;
+    }
+
+    .envelope-container {
+      position: relative;
+      width: 320px;
+      height: 200px;
+      z-index: 50;
+    }
+
+    .envelope {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: #fff;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      overflow: hidden;
+      transition: transform 0.4s ease;
+      z-index: 10;
+    }
+
+    .envelope.open {
+      transform: scale(1.05);
+    }
+
+    .flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 55%;
+      background: #f2f2f2;
+      clip-path: polygon(0 0, 50% 100%, 100% 0, 100% 0, 0 0);
+      transform-origin: top;
+      transition: transform 1.8s ease-in-out;
+      z-index: 3;
+    }
+
+    .envelope.open .flap {
+      transform: rotateX(180deg);
+    }
+
+    .letter {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 94%;
+      height: auto;
+      max-height: 400px;
+      background: #fffdf8;
+      border-radius: 8px;
+      padding: 20px;
+      box-sizing: border-box;
+      text-align: center;
+      overflow-y: auto;
+      transition: transform 1.5s ease-in-out, opacity 1.5s ease-in-out;
+      z-index: 60;
+      opacity: 0;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: none;
+      cursor: pointer;
+      font-family: Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      color: #333;
+    }
+
+    .envelope-container.open .letter {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 94%;
+      height: auto;
+      max-height: 400px;
+      background: #fffdf8;
+      border-radius: 8px;
+      padding: 20px;
+      box-sizing: border-box;
+      text-align: center;
+      overflow-y: auto;
+      transition: transform 1.5s ease-in-out, opacity 1.5s ease-in-out;
+      z-index: 60;
+      opacity: 0;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: none;
+      cursor: pointer;
+      font-family: Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      color: #333;
+    }
+
+    h2 { color: #b31217; font-size: 26px; margin-top: 10px; }
+    p { font-size: 14px; line-height: 1.6; color: #333; }
+
+    .hint { position: absolute; bottom: -40px; width: 100%; text-align: center; color: #fff; font-size: 14px; opacity: 0.9; z-index: 70; }
+
+    .snow, .falling-image {
+      position: fixed;
+      top: -50px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .snow { color: white; font-size: 1em; }
+
+    @media (max-width: 480px) {
+      .envelope-container { width: 90vw; height: 220px; }
+      .letter {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 94%;
+      height: auto;
+      max-height: 400px;
+      background: #fffdf8;
+      border-radius: 8px;
+      padding: 20px;
+      box-sizing: border-box;
+      text-align: center;
+      overflow-y: auto;
+      transition: transform 1.5s ease-in-out, opacity 1.5s ease-in-out;
+      z-index: 60;
+      opacity: 0;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: none;
+      cursor: pointer;
+      font-family: Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      color: #333;
+    }
+      .envelope-container.open .letter {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 94%;
+      height: auto;
+      max-height: 400px;
+      background: #fffdf8;
+      border-radius: 8px;
+      padding: 20px;
+      box-sizing: border-box;
+      text-align: center;
+      overflow-y: auto;
+      transition: transform 1.5s ease-in-out, opacity 1.5s ease-in-out;
+      z-index: 60;
+      opacity: 0;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: none;
+      cursor: pointer;
+      font-family: Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      color: #333;
+    }
+      h2 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="vignette" id="vignette"></div>
+
+  <audio id="bg-music" preload="auto">
+    <source src="https://cdn.pixabay.com/audio/2022/12/20/audio_1fbb7d8df6.mp3" type="audio/mpeg">
+  </audio>
+
+  <div class="envelope-container" id="envelopeContainer">
+    <div class="envelope" onclick="openEnvelope()">
+      <div class="flap"></div>
+    </div>
+    <div class="letter" id="letter">
+      <h2>Merry Christmas 🎄❤️</h2>
+      <p>
+        <strong>HII LANGGAA!!</strong><br><br>
+        ngayon na papuntang pasko na, paulit ulit ko na iniisip na wow! christmas na ikaw pasdin kasama ko 
+        ganon Lucky! HAHAHHA, di mo alam langga gaano ako ko ka happy to have you in my life. kahit first Christmas natin di tayo magkasama :( tagal na din tayo di nag kita. Miss na kita di kita ma hug or makita mag smile sa personal, Gusto ko malaman mo na mahal na mahal padin kita langga as in <strong>EVERY SINGLE MOMENT!</strong>
+        <br><br>
+        holiday na tapos malayo tayo mahirap talaga, pero yung mga nightly calls natin nakakabalik nang lusog napapagana mag trabaho tsaka those little moments napapaisip ako na everything is worth it tyagaan basta lang magkita tayo ulit.
+        <br><br>
+        I hope langga na ang Christmas mo is masaya puno ng warmth lalo na with your family kaya tawagan mo sila langga. Kahit na wala ako dyan para mag share ng christmas spirit and joy with you. <strong>I MISS YOU SO MUCH LANGGA</strong> na sabi ko na ba yon? <strong>ILANG ARAW NALANG KITA NA TAYO!!!</strong>
+        <br><br>
+        THANK YOU LANGGA FOR MAKING MY LIFE HAPPIER! nagiging support ko kahit noon pa na may school tayo tsaka part time, at pinipili mo padin ako kahit malayo tayo. You are my world langga, You mean everything to me.
+        <br><br>
+        kaya sana langga enjoy natin ang christmas natin kahit virtual lang I love you so much ❤️
+        Stay safe palagi enjoy every little moment with your friends and family. ❤️🎁✨
+        <br><br>
+        <strong>LOVE ALWAYS LALOVES!</strong><br>
+        – your loving boyfriend <strong>Patrick</strong>
+      </p>
+    </div>
+  </div>
+
+  <div class="hint">Click the envelope to open 💌</div>
+
+  <script>
+    const envelopeContainer = document.getElementById('envelopeContainer');
+    const letter = document.getElementById('letter');
+    const audio = document.getElementById('bg-music');
+    const vignette = document.getElementById('vignette');
+
+    function openEnvelope() {
+      envelopeContainer.classList.add('open');
+      vignette.style.zIndex = '40';
+      vignette.classList.add('active');
+      letter.style.transform = 'translateX(-50%) translateY(-250px)';
+      letter.style.opacity = '1';
+      letter.style.pointerEvents = 'auto';
+      audio.volume = 0.6;
+      audio.muted = false;
+      audio.play();
+    }
+
+    letter.addEventListener('click', () => {
+      letter.style.transform = 'translateX(-50%) translateY(0)';
+      letter.style.opacity = '0';
+      letter.style.pointerEvents = 'none';
+      envelopeContainer.classList.remove('open');
+      vignette.classList.remove('active');
+    });
+
+    // Snowflakes
+    const snowflakes = [];
+    function createSnowflake() {
+      const snow = document.createElement('div');
+      snow.className = 'snow';
+      snow.innerHTML = '❄';
+      snow.style.left = Math.random() * window.innerWidth + 'px';
+      snow.style.fontSize = (10 + Math.random() * 20) + 'px';
+      snow.y = -50;
+      snow.speed = 1 + Math.random() * 2;
+      document.body.appendChild(snow);
+      snowflakes.push(snow);
+    }
+
+    // Images
+    const imageUrls = [
+      'https://i.postimg.cc/8zyHr1K0/AFFAFB5F-1FED-4760-AC03-1AB287C3FAF6.jpg',
+      'https://i.postimg.cc/K8mqMpZB/D2C1B006-03DD-45CF-BB51-C76A2A8D754C.jpg',
+      'https://i.postimg.cc/Kjyry4j5/IMG-5474.jpg',
+      'https://i.postimg.cc/Xq0c0Xqk/IMG-6152.jpg',
+      'https://i.postimg.cc/DzHPBxKg/IMG-6464.jpg',
+      'https://i.postimg.cc/MpsDjW3M/IMG-6468.jpg',
+      'https://i.postimg.cc/sgncZVHF/IMG-7123.jpg',
+      'https://i.postimg.cc/vZPz6QqP/IMG-7126.jpg',
+      'https://i.postimg.cc/TY6QzN5Q/IMG-7412.jpg',
+      'https://i.postimg.cc/y69vrCxG/IMG-7801.jpg',
+      'https://i.postimg.cc/zvn7LK6d/IMG-8144.jpg',
+      'https://i.postimg.cc/3NM9JnSr/IMG-8571.jpg',
+      'https://i.postimg.cc/MHktKdPp/IMG-8595.jpg',
+      'https://i.postimg.cc/fbL8H3SD/IMG-8945.jpg',
+      'https://i.postimg.cc/brbCQKDR/IMG-9246.jpg',
+      'https://i.postimg.cc/B6jwv8qn/IMG-9408.jpg',
+      'https://i.postimg.cc/G26gTc2c/IMG-9491.jpg',
+      'https://i.postimg.cc/xCBpN0Cq/IMG-9508.jpg',
+      'https://i.postimg.cc/mDKp1bDF/IMG-9514.jpg'
+    ];
+
+    const images = [];
+    function createImage() {
+      const imgDiv = document.createElement('div');
+      imgDiv.className = 'falling-image';
+      imgDiv.style.left = Math.random() * (window.innerWidth - 150) + 'px';
+      imgDiv.y = -150;
+      imgDiv.speed = 0.5 + Math.random() * 1;
+      const img = document.createElement('img');
+      img.src = imageUrls[Math.floor(Math.random() * imageUrls.length)];
+      img.style.width = '150px';
+      img.style.height = 'auto';
+      imgDiv.appendChild(img);
+      document.body.appendChild(imgDiv);
+      images.push(imgDiv);
+    }
+
+    function animate() {
+      snowflakes.forEach(f => {
+        f.y += f.speed;
+        f.style.top = f.y + 'px';
+        if (f.y > window.innerHeight) {
+          f.remove();
+          snowflakes.splice(snowflakes.indexOf(f), 1);
+        }
+      });
+
+      images.forEach(i => {
+        i.y += i.speed;
+        i.style.top = i.y + 'px';
+        if (i.y > window.innerHeight) {
+          i.remove();
+          images.splice(images.indexOf(i), 1);
+        }
+      });
+
+      requestAnimationFrame(animate);
+    }
+
+    setInterval(createSnowflake, 250);
+    setInterval(createImage, 1000);
+    animate();
+  </script>
+
+</body>
+</html>
